@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+*.env.local
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+venv/
+.venv/
+medicare-backend/exports/*
+!medicare-backend/exports/.gitkeep
+medicare-backend/logs/*
+!medicare-backend/logs/.gitkeep
+
+.DS_Store
+Thumbs.db
