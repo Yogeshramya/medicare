@@ -72,6 +72,10 @@ def create_app(use_lifespan: bool = True) -> FastAPI:
     async def handle_value_error(_: Request, exc: ValueError) -> JSONResponse:
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"detail": str(exc)})
 
+    @app.exception_handler(ConfigurationError)
+    async def handle_config_error(_: Request, exc: ConfigurationError) -> JSONResponse:
+        return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content={"detail": str(exc)})
+
     @app.exception_handler(DatabaseUnavailableError)
     async def handle_db_unavailable(_: Request, exc: DatabaseUnavailableError) -> JSONResponse:
         return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content={"detail": str(exc)})

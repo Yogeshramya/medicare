@@ -1,0 +1,20 @@
+# Never upload local secrets or dev/test artifacts to Vercel
+.env
+*.env.local
+.env.*
+medicare-backend/.env
+medicare-backend/.env.*
+!medicare-backend/.env.example
+
+medicare-backend/tests/
+medicare-backend/logs/
+medicare-backend/exports/
+medicare-backend/scripts/
+medicare-android/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+venv/
+.venv/

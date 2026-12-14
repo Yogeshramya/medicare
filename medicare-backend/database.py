@@ -14,7 +14,7 @@ from pymongo.client_session import ClientSession
 from pymongo.database import Database
 from pymongo.errors import ConnectionFailure, OperationFailure, PyMongoError, ServerSelectionTimeoutError
 
-from config import get_settings
+from config import IS_SERVERLESS, get_settings
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -59,14 +59,15 @@ class MongoManager:
             self.ensure_indexes(self._db)
             return self._db
 
+        settings.validate_required_for_runtime()
         uri = self._uri or settings.mongodb_uri
         last_error: Exception | None = None
         for attempt in range(1, 4):
             try:
                 client = MongoClient(
                     uri,
-                    maxPoolSize=30,
-                    minPoolSize=2,
+                    maxPoolSize=10 if IS_SERVERLESS else 30,
+                    minPoolSize=0 if IS_SERVERLESS else 2,
                     serverSelectionTimeoutMS=5000,
                     connectTimeoutMS=5000,
                     socketTimeoutMS=15000,
@@ -112,7 +113,7 @@ class MongoManager:
             db = self.get_db()
             db.command("ping")
             return True
-        except PyMongoError:
+        except Exception:
             return False
 
     def close(self) -> None:

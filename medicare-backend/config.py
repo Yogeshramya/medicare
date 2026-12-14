@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -11,8 +13,10 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent
-EXPORTS_DIR = BASE_DIR / "exports"
-LOGS_DIR = BASE_DIR / "logs"
+IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+RUNTIME_DIR = Path(tempfile.gettempdir()) / "medicare" if IS_SERVERLESS else BASE_DIR
+EXPORTS_DIR = RUNTIME_DIR / "exports"
+LOGS_DIR = RUNTIME_DIR / "logs"
 
 # Load .env from backend directory if present; never fail if running tests with injected env.
 load_dotenv(dotenv_path=BASE_DIR / ".env", override=False)
@@ -96,8 +100,11 @@ class Settings(BaseSettings):
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Return cached settings instance."""
-    EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    for directory in (EXPORTS_DIR, LOGS_DIR):
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
     return Settings()
 
 

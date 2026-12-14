@@ -102,3 +102,25 @@ def test_end_to_end_website_api_workflow(client: TestClient) -> None:
     assert client.get(f"/api/v1/dashboard?patient_id={grandma_id}", headers=headers).json()["medicines_taken_today"] == 1
     assert client.put("/api/v1/settings", headers=headers, json={"theme": "Dark", "language": "ta"}).json()["theme"] == "Dark"
     assert client.get("/api/v1/settings/export-personal-data", headers=headers).status_code == 200
+
+
+def test_vercel_entrypoint_loads_and_serves_root(client: TestClient) -> None:
+    import sys
+
+    repo_root = Path(__file__).resolve().parents[2]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+
+    from api.index import app as vercel_app
+    from database import get_db
+
+    vercel_app.dependency_overrides[get_db] = client.app.dependency_overrides[get_db]
+    try:
+        with TestClient(vercel_app) as vtc:
+            res = vtc.get("/")
+            assert res.status_code == 200
+            assert "MediCare" in res.text
+            assert vtc.get("/src/app.js").status_code == 200
+    finally:
+        vercel_app.dependency_overrides.clear()
+
